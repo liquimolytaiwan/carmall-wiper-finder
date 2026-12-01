@@ -206,7 +206,7 @@
    {
     "option1": "18吋",
     "sku": "3397013327-CM",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 82957036,
     "price": 499.0
@@ -222,7 +222,7 @@
    {
     "option1": "20吋",
     "sku": "3397013329-CM",
-    "qty": 48,
+    "qty": 47,
     "available": true,
     "id": 82957310,
     "price": 499.0
@@ -460,7 +460,7 @@
    {
     "option1": null,
     "sku": "BOSCH HYUNDAI ELANTR-1",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83077451,
     "price": 859.0
@@ -550,7 +550,7 @@
    {
     "option1": null,
     "sku": "BOSCH HYUNDAI SANTA FE-2",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83083245,
     "price": 859.0
@@ -658,7 +658,7 @@
    {
     "option1": null,
     "sku": "BOSCH INFINITI EX35 37",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83092318,
     "price": 859.0
@@ -784,7 +784,7 @@
    {
     "option1": null,
     "sku": "BOSCH INFINITI QX50-2",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83333104,
     "price": 859.0
@@ -856,7 +856,7 @@
    {
     "option1": null,
     "sku": "BOSCH LEXUS GS",
-    "qty": 48,
+    "qty": 47,
     "available": true,
     "id": 83337815,
     "price": 859.0
@@ -874,7 +874,7 @@
    {
     "option1": null,
     "sku": "BOSCH LEXUS IS-2",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83338700,
     "price": 859.0
@@ -1180,7 +1180,7 @@
    {
     "option1": null,
     "sku": "BOSCH MAZDA CX-5",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83153863,
     "price": 859.0
@@ -1270,7 +1270,7 @@
    {
     "option1": null,
     "sku": "BOSCH MAZDA MAZDA 3-3",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83158113,
     "price": 859.0
@@ -1378,7 +1378,7 @@
    {
     "option1": null,
     "sku": "BOSCH MAZDA MAZDA 6-4",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83159359,
     "price": 859.0
@@ -1414,7 +1414,7 @@
    {
     "option1": null,
     "sku": "BOSCH MITSUBISHI LANCER VIRAGE",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83159693,
     "price": 859.0
@@ -1702,7 +1702,7 @@
    {
     "option1": null,
     "sku": "BOSCH SUBARU FORESTER",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83303562,
     "price": 859.0
@@ -1864,7 +1864,7 @@
    {
     "option1": null,
     "sku": "BOSCH TOYOTA CAMRY-1",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83306460,
     "price": 859.0
@@ -1900,7 +1900,7 @@
    {
     "option1": null,
     "sku": "BOSCH TOYOTA CAMRY-2",
-    "qty": 48,
+    "qty": 47,
     "available": true,
     "id": 83306601,
     "price": 859.0
@@ -2062,7 +2062,7 @@
    {
     "option1": null,
     "sku": "BOSCH TOYOTA RAV4-1",
-    "qty": 38,
+    "qty": 37,
     "available": true,
     "id": 83311402,
     "price": 859.0
@@ -2188,7 +2188,7 @@
    {
     "option1": null,
     "sku": "BOSCH-1",
-    "qty": 160,
+    "qty": 159,
     "available": true,
     "id": 83006360,
     "price": 859.0
