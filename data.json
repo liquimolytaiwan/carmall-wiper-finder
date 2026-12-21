@@ -88,14 +88,7 @@
        "year": "10-",
        "fit": "dedicated",
        "rear": "A301H",
-       "rearSize": 12,
-       "rearOption": {
-        "code": "A301H",
-        "size": 12,
-        "price": 655,
-        "url": "https://www.carmall.com.tw/products/bosch-博世-後擋軟骨雨刷-a301h-12吋",
-        "label": "BOSCH 博世 後擋軟骨雨刷 A301H 12吋"
-       }
+       "rearSize": 12
       }
      ]
     },
@@ -1206,14 +1199,7 @@
        "year": "16-23",
        "fit": "dedicated",
        "rear": "A301H",
-       "rearSize": 12,
-       "rearOption": {
-        "code": "A301H",
-        "size": 12,
-        "price": 655,
-        "url": "https://www.carmall.com.tw/products/bosch-博世-後擋軟骨雨刷-a301h-12吋",
-        "label": "BOSCH 博世 後擋軟骨雨刷 A301H 12吋"
-       }
+       "rearSize": 12
       },
       {
        "label": "W214 (24-)",

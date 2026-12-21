@@ -28,7 +28,7 @@
    {
     "option1": null,
     "sku": "3397011432-CM",
-    "qty": 52,
+    "qty": 5,
     "available": true,
     "id": 87012740,
     "price": 505.0
@@ -46,7 +46,7 @@
    {
     "option1": null,
     "sku": "3397011429-CM",
-    "qty": 303,
+    "qty": 5,
     "available": true,
     "id": 86976398,
     "price": 375.0
@@ -100,8 +100,8 @@
    {
     "option1": null,
     "sku": "3397016465-CM",
-    "qty": 5,
-    "available": true,
+    "qty": 0,
+    "available": false,
     "id": 87056486,
     "price": 655.0
    }
@@ -154,7 +154,7 @@
    {
     "option1": null,
     "sku": "3397016087-CM",
-    "qty": 94,
+    "qty": 5,
     "available": true,
     "id": 87021509,
     "price": 525.0
@@ -172,7 +172,7 @@
    {
     "option1": null,
     "sku": "3397016509-CM",
-    "qty": 4,
+    "qty": 5,
     "available": true,
     "id": 87064763,
     "price": 550.0
