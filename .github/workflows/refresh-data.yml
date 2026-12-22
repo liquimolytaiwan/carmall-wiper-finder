@@ -21,30 +21,22 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Re-fetch products + rebuild data.json
-        run: |
-          cd tools
-          # carmall.com.tw goes unreachable from GitHub's runners for a few minutes every
-          # few weeks (2026-08-10 and 2026-08-31: TCP connect timeouts on the very first
-          # sitemap fetch, while the site answered in <0.5s from Taiwan throughout, and a
-          # manual re-run 30 minutes later found the price/stock unchanged). fetch_products.py's
-          # own retries only span ~3 minutes, which was not enough either time.
-          # Widening those is the wrong lever: get() also retries HTTPError, so a longer
-          # schedule would make every stale-handle 404 crawl. Give the whole fetch one more
-          # shot after the blip has had time to pass instead. A real outage still fails the
-          # job, which is the signal that actually reaches Jerry.
-          python fetch_products.py || {
-            echo "::warning::抓不到 carmall.com.tw，10 分鐘後重試一次"
-            rm -f .fetch_incomplete
-            sleep 600
-            python fetch_products.py
-          }
-          python build_data.py
+      - name: Re-fetch products
+        id: fetch
+        # If CarMall can't be reached (since 2026-12-17 it resets every TLS handshake from
+        # GitHub's AWS us-west-2 runners for the whole run; on 2026-08-10/08-31 it was TCP
+        # connect timeouts for several minutes), the script retries within a shared 5-minute
+        # budget, then keeps the previous prices, warns, and exits 0 so the rebuild still
+        # runs. A non-zero exit therefore means a data problem, so there is no outer re-run
+        # here any more (it replaced the old "sleep 10 minutes and try again" wrapper).
+        run: python tools/fetch_products.py
+      - name: Rebuild data.json
+        run: python tools/build_data.py
       - name: Commit & push if changed
         run: |
           git config user.name "carmall-wiper-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json tools/wiper_products.json tools/promos.json
+          git add data.json tools/wiper_products.json tools/promos.json tools/wiper_products_status.json
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0
@@ -78,3 +70,15 @@ jobs:
             cat tools/.fetch_incomplete
             exit 1
           fi
+
+      - name: Fail if prices have been stale too long
+        # Runs after the push on purpose: whatever was rebuilt is already on main, but a red
+        # run is the only thing that emails someone.
+        if: steps.fetch.outputs.too_old == 'true'
+        env:
+          LAST: ${{ steps.fetch.outputs.last_success }}
+          HOURS: ${{ steps.fetch.outputs.stale_hours }}
+          MAX: ${{ steps.fetch.outputs.max_hours }}
+        run: |
+          echo "::error title=價格庫存太久沒更新::連不上 CarMall，價格庫存最後一次更新是 ${LAST}（${HOURS} 小時前），已超過 ${MAX} 小時。"
+          exit 1
