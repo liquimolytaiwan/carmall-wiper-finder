@@ -14,37 +14,114 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Up to three attempts, each its own job and so its own runner (see fetch-attempt.yml
+  # for why and for the exit-code contract). The number of jobs is the retry cap: no
+  # loop, no re-dispatch. Attempt 2 and 3 run only if the one before was unreachable; a
+  # real failure (no products, bad JSON) fails that job and the whole run, as before.
+  # fetch-attempt.yml is a verbatim copy of carmall-ngk-finder's; keep them in step.
+  fetch-1:
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 1
+      # Set command/paths here once; fetch-2 and fetch-3 reuse them via the YAML aliases.
+      # fetch_incomplete.txt only exists when the catalog audit found a gap; it rides along
+      # so the refresh job can still publish the prices and then go red.
+      command: &fetch-command WIPER_RETRY_BUDGET=60 python tools/fetch_products.py --no-fallback
+      paths: &fetch-paths |
+        tools/wiper_products.json
+        tools/promos.json
+        tools/wiper_products_status.json
+        tools/fetch_incomplete.txt
+  fetch-2:
+    needs: fetch-1
+    if: needs.fetch-1.outputs.result == 'unreachable'
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 2
+      command: *fetch-command
+      paths: *fetch-paths
+  fetch-3:
+    needs: fetch-2
+    if: needs.fetch-2.outputs.result == 'unreachable'
+    uses: ./.github/workflows/fetch-attempt.yml
+    permissions:
+      contents: read
+    with:
+      attempt: 3
+      command: *fetch-command
+      paths: *fetch-paths
+
   refresh:
+    needs: [fetch-1, fetch-2, fetch-3]
+    # Skipped attempts are fine (an earlier one succeeded); a failed one is not.
+    if: >-
+      !cancelled() && needs.fetch-1.result == 'success'
+      && needs.fetch-2.result != 'failure' && needs.fetch-3.result != 'failure'
     runs-on: ubuntu-latest
+    env:
+      FETCHED: ${{ needs.fetch-1.outputs.result == 'ok' || needs.fetch-2.outputs.result == 'ok' || needs.fetch-3.outputs.result == 'ok' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Re-fetch products + rebuild data.json
-        run: |
-          cd tools
-          # carmall.com.tw goes unreachable from GitHub's runners for a few minutes every
-          # few weeks (2026-08-10 and 2026-08-31: TCP connect timeouts on the very first
-          # sitemap fetch, while the site answered in <0.5s from Taiwan throughout, and a
-          # manual re-run 30 minutes later found the price/stock unchanged). fetch_products.py's
-          # own retries only span ~3 minutes, which was not enough either time.
-          # Widening those is the wrong lever: get() also retries HTTPError, so a longer
-          # schedule would make every stale-handle 404 crawl. Give the whole fetch one more
-          # shot after the blip has had time to pass instead. A real outage still fails the
-          # job, which is the signal that actually reaches Jerry.
-          python fetch_products.py || {
-            echo "::warning::抓不到 carmall.com.tw，10 分鐘後重試一次"
-            rm -f .fetch_incomplete
-            sleep 600
-            python fetch_products.py
-          }
-          python build_data.py
+
+      - name: Use the prices one of the attempts fetched
+        if: env.FETCHED == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: fetched-data
+          path: tools
+
+      - name: Keep the previous prices (every attempt was unreachable)
+        id: fetch
+        # Only after three runners in a row could not reach CarMall. Keeps
+        # wiper_products.json / promos.json untouched, warns, and the rebuild below still runs.
+        if: env.FETCHED != 'true'
+        run: python tools/fetch_products.py --keep-previous "3 runners in a row could not reach CarMall"
+
+      - name: Rebuild data.json
+        run: python tools/build_data.py
       - name: Commit & push if changed
         run: |
           git config user.name "carmall-wiper-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data.json tools/wiper_products.json tools/promos.json
+          # The prices may come from an artifact, so a "re-run failed jobs" a day later would
+          # replay that day-old fetch, and the rebase below resolves conflicts in our favour
+          # (-X theirs). Never let it overwrite prices that a later run already published.
+          # check_remote: 0 = main already has newer prices, 10 = safe to push (also when main
+          # has no status file yet), anything else = couldn't tell -> stop rather than guess.
+          # It leaves the compared main commit in FETCH_HEAD, and the rebase below uses
+          # exactly that commit, so nothing unchecked can slip in between.
+          check_remote() {
+            git fetch -q origin main || return 2
+            found=$(git ls-tree --name-only FETCH_HEAD -- tools/wiper_products_status.json) || return 2
+            [ -n "$found" ] || return 10
+            python3 - <<'PY'
+          import datetime, json, subprocess, sys
+          ts = lambda d: datetime.datetime.fromisoformat(json.loads(d)["last_success"])
+          ours = ts(open("tools/wiper_products_status.json").read())
+          theirs = ts(subprocess.check_output(
+              ["git", "show", "FETCH_HEAD:tools/wiper_products_status.json"]))
+          sys.exit(0 if theirs > ours else 10)
+          PY
+          }
+          guard() {
+            r=0; check_remote || r=$?
+            if [ "$r" -eq 0 ]; then
+              echo "::warning::main 上已經有比這次更新的價格庫存，這次不推送（多半是隔天重跑舊的 run）。"
+              exit 0
+            elif [ "$r" -ne 10 ]; then
+              echo "::error::無法確認 main 上的價格庫存是不是比較新，為了不蓋掉新資料，這次不推送。"
+              exit 1
+            fi
+          }
+          guard
+          git add data.json tools/wiper_products.json tools/promos.json tools/wiper_products_status.json
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0
@@ -62,19 +139,32 @@ jobs:
               echo "::error::push still rejected after $n attempts"
               exit 1
             fi
+            guard
             echo "Push rejected (attempt $n); rebasing onto latest origin/main..."
-            git pull --rebase -X theirs origin main
+            git rebase -X theirs FETCH_HEAD
           done
 
-      # fetch_products.py leaves this marker when a product listed in a wiper collection
-      # was never fetched (sitemap lag beyond the collection endpoint's 24-item window).
+      # fetch_products.py (in the fetch job; the file arrives with the artifact) leaves this
+      # marker when a product listed in a wiper collection was never fetched (sitemap lag beyond the collection endpoint's 24-item window).
       # The refreshed prices above are still worth publishing, so the run is failed here
       # instead of earlier: data ships, and the red job is what actually gets noticed.
       - name: Fail if the product catalog was incomplete
         if: always()
         run: |
-          if [ -f tools/.fetch_incomplete ]; then
+          if [ -f tools/fetch_incomplete.txt ]; then
             echo "::error::這些商品在集合裡但沒抓到，查詢器會少東西："
-            cat tools/.fetch_incomplete
+            cat tools/fetch_incomplete.txt
             exit 1
           fi
+
+      - name: Fail if prices have been stale too long
+        # Runs after the push on purpose: whatever was rebuilt is already on main, but a red
+        # run is the only thing that emails someone.
+        if: steps.fetch.outputs.too_old == 'true'
+        env:
+          LAST: ${{ steps.fetch.outputs.last_success }}
+          HOURS: ${{ steps.fetch.outputs.stale_hours }}
+          MAX: ${{ steps.fetch.outputs.max_hours }}
+        run: |
+          echo "::error title=價格庫存太久沒更新::連不上 CarMall，價格庫存最後一次更新是 ${LAST}（${HOURS} 小時前），已超過 ${MAX} 小時。"
+          exit 1
