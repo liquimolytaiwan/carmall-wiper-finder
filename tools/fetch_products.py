@@ -155,7 +155,7 @@ def fetch_all(seen):
     from_sitemap=len(wiper)
     for h in EXTRA_HANDLES:
         if h not in wiper: wiper.append(h)
-    coll_items={}; audit_broken=seen["audit_broken"]
+    coll_items=seen["coll_items"]; audit_broken=seen["audit_broken"]
     for c in WIPER_COLLECTIONS:
         try:
             added=[h for h in collection_handles(c) if h not in wiper]
@@ -259,38 +259,9 @@ def keep_previous(reason):
               too_old="true" if too_old else "false")
 
 
-def main():
-    # A marker from an earlier local run must not outlive it (on GitHub the checkout is fresh).
-    if os.path.exists(FLAG): os.remove(FLAG)
-    seen={"audit_broken":[], "out":[], "products_done":False}
-    try:
-        out, fail, promos, coll_items, audit_broken = fetch_all(seen)
-    except Unreachable as e:
-        keep_previous(str(e))
-        # CarMall already answered wrongly before the connection dropped: that is a data
-        # problem a human must see, so don't let it pass as a quiet "kept the old prices".
-        # Same red-after-push marker as the audit below; the previous files stay as they are.
-        lines=[f"查不到清單 [{c}] {why}" for c,why in seen["audit_broken"]]
-        if seen["products_done"] and not seen["out"]:
-            lines.append("一個商品都沒抓到")
-        if lines:
-            print("::error::" + "；".join(lines[:5]))
-            with open(FLAG,"w") as fh: fh.write("\n".join(lines))
-        return
-
-    if not out:
-        print("ERROR: no products fetched", file=sys.stderr); sys.exit(1)
-    json.dump(out, open(PRODUCTS,"w"), ensure_ascii=False, indent=1)
-    json.dump(promos, open(PROMOS,"w"), ensure_ascii=False, indent=1)
-    with open(STATUS,"w") as f:
-        json.dump({"last_success": now_utc().isoformat(timespec="seconds"), "products": len(out)},
-                  f, indent=1)
-        f.write("\n")
-    gh_output(stale="false", too_old="false")
-    print(f"promos: {promos}")
-    print(f"wiper products: {len(out)} | failures: {len(fail)}")
-    for f in fail: print("  FAIL", f[0], f[1])
-
+def audit(out, coll_items, audit_broken, extra=()):
+    """Completeness audit; drops FLAG (red after push) when something is missing.
+    `extra` carries other data errors that must go red the same way."""
     # ---- completeness audit ----
     # build_data.py can only prove "everything fetched is correct"; it cannot prove
     # "everything on the shelf was fetched". Comparing against each collection's own
@@ -310,7 +281,7 @@ def main():
     # would leave them stale on top of the missing one. So finish the refresh, then drop
     # a marker the workflow checks AFTER the commit — data stays fresh and the job still
     # goes red (which is what actually reaches Jerry; a log line does not).
-    lines=[]
+    lines=list(extra)
     if missing:
         print(f"\n⚠️  集合裡有、但沒抓到的商品：{len(missing)}（查詢器不會有這些）")
         for c,pid,t in missing: print(f"    - [{c}] #{pid} {plain(t)[:80]}")
@@ -327,6 +298,40 @@ def main():
         with open(FLAG,"w") as fh: fh.write("\n".join(lines))
     elif coll_items:
         print(f"完整性檢查：{sum(len(v) for v in coll_items.values())} 個集合商品全部抓到 ✓")
+
+
+def main():
+    # A marker from an earlier local run must not outlive it (on GitHub the checkout is fresh).
+    if os.path.exists(FLAG): os.remove(FLAG)
+    seen={"audit_broken":[], "coll_items":{}, "out":[], "products_done":False}
+    try:
+        out, fail, promos, coll_items, audit_broken = fetch_all(seen)
+    except Unreachable as e:
+        keep_previous(str(e))
+        # CarMall already answered wrongly before the connection dropped: that is a data
+        # problem a human must see, so don't let it pass as a quiet "kept the old prices".
+        # Same red-after-push marker as a normal run; the previous files stay as they are.
+        # Missing products can only be judged once the product loop has finished.
+        # (With zero products every listed item would read as missing: report that once.)
+        done, got = seen["products_done"], seen["out"]
+        audit(got, seen["coll_items"] if done and got else {}, seen["audit_broken"],
+              ["一個商品都沒抓到"] if done and not got else [])
+        return
+
+    if not out:
+        print("ERROR: no products fetched", file=sys.stderr); sys.exit(1)
+    json.dump(out, open(PRODUCTS,"w"), ensure_ascii=False, indent=1)
+    json.dump(promos, open(PROMOS,"w"), ensure_ascii=False, indent=1)
+    with open(STATUS,"w") as f:
+        json.dump({"last_success": now_utc().isoformat(timespec="seconds"), "products": len(out)},
+                  f, indent=1)
+        f.write("\n")
+    gh_output(stale="false", too_old="false")
+    print(f"promos: {promos}")
+    print(f"wiper products: {len(out)} | failures: {len(fail)}")
+    for f in fail: print("  FAIL", f[0], f[1])
+    audit(out, coll_items, audit_broken)
+
 
 if __name__=="__main__":
     main()
