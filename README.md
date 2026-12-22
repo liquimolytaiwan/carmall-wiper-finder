@@ -19,6 +19,7 @@ tools/
   wiper_products_status.json  上一次成功抓到價格庫存的時間，判斷「沿用多久了」用
   build_data.py          合併 → 產生 ../data.json
 .github/workflows/refresh-data.yml   排程自動更新價格/庫存
+.github/workflows/fetch-attempt.yml  抓一次價格（一個 job＝一台 runner；跟 carmall-ngk-finder 同一份，改要兩邊一起改）
 ```
 
 ## 導購邏輯
@@ -31,7 +32,7 @@ tools/
 - 尺寸來自 BOSCH 2026 通用雨刷型錄（圖片版，視覺判讀，兩次獨立交叉校對）。
 - 型錄本身偶有錯誤；當型錄與「Cyberbiz 組合商品 / 市場多來源」不一致時，以查證後的正解寫入 `corrections.json`。
 - 價格/庫存由 GitHub Actions 排程重抓 Cyberbiz，近即時；實際成交以 Cyberbiz 商品頁為準。
-- 排程連不上 CarMall 時（2026-12-17 起 GitHub 的 AWS us-west-2 runner 常被斷線）會沿用上一次的價格庫存，排程照樣綠燈但有警告；連續超過 48 小時沒更新才會變紅並寄信。
+- 排程連不上 CarMall 時（2026-12-17 起 GitHub 的 AWS us-west-2 runner 常被斷線）會換一台 runner 重抓，最多 3 台；3 台都連不上才沿用上一次的價格庫存，排程照樣綠燈但有警告；連續超過 48 小時沒更新才會變紅並寄信。
 
 ## 更新資料
 ```

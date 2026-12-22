@@ -19,6 +19,14 @@ connection dropped halfway can't publish a partial catalogue or an empty promos.
 Data problems keep their existing signals: no products at all fails here, and a product
 the collections list but we never fetched fails the workflow after the push.
 
+Retrying on the same runner rarely helps (the reset lasts as long as the runner), but a new
+job gets a new runner, and the job after a us-west-2 one has always landed on Azure (probe
+on 2026-12-22 in carmall-ngk-finder). So the workflow runs this script with --no-fallback in
+up to three separate jobs: exit code 75 means "unreachable from this runner, try another".
+Only when all of them were unreachable does the refresh job call --keep-previous, which
+keeps the previous files and warns. Without arguments (local use) the script falls back by
+itself, as before.
+
 Stale prices must not go unnoticed: wiper_products_status.json records the last good fetch,
 and once that is older than STALE_MAX_HOURS the workflow's last step fails the run.
 
@@ -31,7 +39,9 @@ SITE=os.environ.get("WIPER_SITE","https://www.carmall.com.tw").rstrip("/")
 PRODUCTS=os.path.join(BASE,"wiper_products.json")
 PROMOS=os.path.join(BASE,"promos.json")
 STATUS=os.path.join(BASE,"wiper_products_status.json")
-FLAG=os.path.join(BASE,".fetch_incomplete")
+# Not a dotfile: in CI it travels from the fetch job to the refresh job as an artifact, and
+# upload-artifact skips hidden files.
+FLAG=os.path.join(BASE,"fetch_incomplete.txt")
 # Product-line singles that must always be fetched even if absent from sitemap (e.g. HELLA not yet in sitemap).
 # hella-premium (HELLA 鐵骨雨刷 PREMIUM) has no 「雨刷」 in its handle, so the sitemap filter below
 # can never pick it up — it is only reachable through this list.
@@ -300,22 +310,45 @@ def audit(out, coll_items, audit_broken, extra=()):
         print(f"完整性檢查：{sum(len(v) for v in coll_items.values())} 個集合商品全部抓到 ✓")
 
 
+EXIT_UNREACHABLE = 75   # EX_TEMPFAIL: the workflow tries again on another runner
+
+
 def main():
+    args=sys.argv[1:]
+    if args[:1]==["--keep-previous"]:
+        # Called by the workflow after every runner it tried was unreachable.
+        keep_previous(" ".join(args[1:]) or "every attempt was unreachable")
+        return
+    no_fallback = args==["--no-fallback"]
+    if args and not no_fallback:
+        sys.exit("usage: fetch_products.py [--no-fallback | --keep-previous REASON]")
     # A marker from an earlier local run must not outlive it (on GitHub the checkout is fresh).
     if os.path.exists(FLAG): os.remove(FLAG)
     seen={"audit_broken":[], "coll_items":{}, "out":[], "products_done":False}
     try:
         out, fail, promos, coll_items, audit_broken = fetch_all(seen)
     except Unreachable as e:
-        keep_previous(str(e))
         # CarMall already answered wrongly before the connection dropped: that is a data
         # problem a human must see, so don't let it pass as a quiet "kept the old prices".
-        # Same red-after-push marker as a normal run; the previous files stay as they are.
-        # Missing products can only be judged once the product loop has finished.
         # (With zero products every listed item would read as missing: report that once.)
+        # Missing products can only be judged once the product loop has finished.
         done, got = seen["products_done"], seen["out"]
         audit(got, seen["coll_items"] if done and got else {}, seen["audit_broken"],
               ["一個商品都沒抓到"] if done and not got else [])
+        if no_fallback:
+            print(f"CarMall unreachable from this runner: {e}")
+            if os.path.exists(FLAG):
+                # Another runner won't fix a data problem, and three unreachable runners
+                # would end in --keep-previous, which can't know about it. Fail red here
+                # (nothing has been written), like carmall-ngk-finder does.
+                print("ERROR: CarMall answered wrongly before the connection dropped",
+                      file=sys.stderr)
+                sys.exit(1)
+            sys.exit(EXIT_UNREACHABLE)
+        # Local use: keep the previous files (exit 0; exit 1 if wiper_products.json is missing).
+        # A marker, if written, is only acted on by the workflow; locally the ::error::
+        # line above is the signal.
+        keep_previous(str(e))
         return
 
     if not out:
