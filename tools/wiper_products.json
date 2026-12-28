@@ -68,7 +68,7 @@
    {
     "option1": "21吋",
     "sku": "3397013330-CM",
-    "qty": 5,
+    "qty": 4,
     "available": true,
     "id": 82957311,
     "price": 499.0
@@ -84,7 +84,7 @@
    {
     "option1": "24吋",
     "sku": "3397013332-CM",
-    "qty": 142,
+    "qty": 141,
     "available": true,
     "id": 82957313,
     "price": 499.0
@@ -118,7 +118,7 @@
    {
     "option1": null,
     "sku": "BOSCH-1",
-    "qty": 156,
+    "qty": 155,
     "available": true,
     "id": 83006360,
     "price": 859.0
@@ -1306,7 +1306,7 @@
    {
     "option1": null,
     "sku": "BOSCH MITSUBISHI OUTLANDER-2",
-    "qty": 5,
+    "qty": 4,
     "available": true,
     "id": 83278175,
     "price": 859.0
