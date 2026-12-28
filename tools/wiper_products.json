@@ -52,7 +52,7 @@
    {
     "option1": "19吋",
     "sku": "3397013328-CM",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 82957309,
     "price": 499.0
@@ -84,7 +84,7 @@
    {
     "option1": "24吋",
     "sku": "3397013332-CM",
-    "qty": 143,
+    "qty": 142,
     "available": true,
     "id": 82957313,
     "price": 499.0
@@ -118,7 +118,7 @@
    {
     "option1": null,
     "sku": "BOSCH-1",
-    "qty": 157,
+    "qty": 156,
     "available": true,
     "id": 83006360,
     "price": 859.0
@@ -136,7 +136,7 @@
    {
     "option1": null,
     "sku": "BOSCH FORD ESCAPE",
-    "qty": 2,
+    "qty": 1,
     "available": true,
     "id": 83075389,
     "price": 859.0
@@ -172,7 +172,7 @@
    {
     "option1": null,
     "sku": "BOSCH HONDA ACCORD",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83027155,
     "price": 859.0
@@ -532,7 +532,7 @@
    {
     "option1": null,
     "sku": "BOSCH INFINITI FX35/45/50",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83092713,
     "price": 859.0
@@ -568,7 +568,7 @@
    {
     "option1": null,
     "sku": "BOSCH INFINITI M25",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 87100394,
     "price": 859.0
@@ -604,7 +604,7 @@
    {
     "option1": null,
     "sku": "BOSCH INFINITI Q70",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83142525,
     "price": 859.0
@@ -694,7 +694,7 @@
    {
     "option1": null,
     "sku": "BOSCH LEXUS ES",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83545767,
     "price": 859.0
@@ -1108,7 +1108,7 @@
    {
     "option1": null,
     "sku": "BOSCH MAZDA MAZDA 3-1",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83157978,
     "price": 859.0
@@ -1144,7 +1144,7 @@
    {
     "option1": null,
     "sku": "BOSCH MAZDA MAZDA 3-2",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83158053,
     "price": 859.0
@@ -1468,7 +1468,7 @@
    {
     "option1": null,
     "sku": "BOSCH NISSAN TEANA-1",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83295818,
     "price": 859.0
@@ -1648,7 +1648,7 @@
    {
     "option1": null,
     "sku": "BOSCH SUBARU OUTBACK-1",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83305504,
     "price": 859.0
@@ -1684,7 +1684,7 @@
    {
     "option1": null,
     "sku": "BOSCH SUBARU OUTBACK-2",
-    "qty": 4,
+    "qty": 3,
     "available": true,
     "id": 83305747,
     "price": 859.0
