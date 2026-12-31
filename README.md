@@ -14,9 +14,10 @@ tools/
   pages/p26..p31.json   BOSCH 型錄第26–31頁（通用美日韓）逐頁判讀結果（兩次獨立判讀交叉校對）
   corrections.json      型錄錯誤/市場校正（型錄 vs 組合 vs 市場不一致時的正解）
   wiper_products.json    Cyberbiz 雨刷商品快照（價格/庫存/組合，自動更新）
-  fetch_products.py      重抓 Cyberbiz 商品（sitemap + /products/*.json）；連不上時沿用上一版並出警告，
+  fetch_products.py      重抓 Cyberbiz 商品（sitemap＋系列清單＋雨刷分類清單 → /products/*.json）；連不上時沿用上一版並出警告，
                          超過 48 小時沒更新才讓排程變紅（細節見檔頭說明）
   wiper_products_status.json  上一次成功抓到價格庫存的時間，判斷「沿用多久了」用
+  test_fetch_products.py  本機假站測試（90 款鐵骨組合、分類清單壞掉的情況）：python tools/test_fetch_products.py
   build_data.py          合併 → 產生 ../data.json
 .github/workflows/refresh-data.yml   排程自動更新價格/庫存
 .github/workflows/fetch-attempt.yml  抓一次價格（一個 job＝一台 runner；跟 carmall-ngk-finder 同一份，改要兩邊一起改）
