@@ -3966,6 +3966,42 @@
   ]
  },
  {
+  "id": 75422888,
+  "handle": "hella-premium-ford-i-max-07-11-26-16",
+  "title": "HELLA 鐵骨雨刷 PREMIUM (2支/組) 適用車型 FORD I-MAX【(07~11)26+16吋】",
+  "url": "https://www.carmall.com.tw/products/hella-premium-ford-i-max-07-11-26-16",
+  "price": 300.0,
+  "available": true,
+  "variants": [
+   {
+    "option1": null,
+    "sku": "HELLA PREMIUM FORD I-MAX",
+    "qty": 0,
+    "available": true,
+    "id": 93096316,
+    "price": 300.0
+   }
+  ]
+ },
+ {
+  "id": 75422885,
+  "handle": "hella-premium-honda-city-2014-26-14",
+  "title": "HELLA 鐵骨雨刷 PREMIUM (2支/組) 適用車型 HONDA CITY (2014~)26+14吋",
+  "url": "https://www.carmall.com.tw/products/hella-premium-honda-city-2014-26-14",
+  "price": 300.0,
+  "available": true,
+  "variants": [
+   {
+    "option1": null,
+    "sku": "HELLA PREMIUM HONDA CITY",
+    "qty": 1,
+    "available": true,
+    "id": 93096313,
+    "price": 300.0
+   }
+  ]
+ },
+ {
   "id": 75422634,
   "handle": "hella-premium-hyundai-elantra-12-19-26-14",
   "title": "HELLA 鐵骨雨刷 PREMIUM (2支/組) 適用車型 HYUNDAI ELANTRA【第二代(12~19)26+14吋】",
@@ -3980,6 +4016,24 @@
     "available": true,
     "id": 93096021,
     "price": 300.0
+   }
+  ]
+ },
+ {
+  "id": 75422883,
+  "handle": "hella-premium-toyota-yaris-2006-2022-24-14",
+  "title": "HELLA 鐵骨雨刷 PREMIUM (2支/組) 適用車型 TOYOTA YARIS【(2006~2022)24+14吋】",
+  "url": "https://www.carmall.com.tw/products/hella-premium-toyota-yaris-2006-2022-24-14",
+  "price": 280.0,
+  "available": true,
+  "variants": [
+   {
+    "option1": null,
+    "sku": "HELLA PREMIUM TOYOTA YARIS",
+    "qty": 1,
+    "available": true,
+    "id": 93096311,
+    "price": 280.0
    }
   ]
  }

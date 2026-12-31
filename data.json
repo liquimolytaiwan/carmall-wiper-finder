@@ -3980,12 +3980,8 @@
          "brand": "HELLA_PREMIUM",
          "label": "HELLA 鐵骨 PREMIUM",
          "material": "鐵骨",
-         "kind": "single",
-         "url": "https://www.carmall.com.tw/products/hella-premium?variant=90940660",
-         "driver": 26,
-         "passenger": 14,
-         "driverPrice": 180,
-         "passengerPrice": 120,
+         "kind": "combo",
+         "url": "https://www.carmall.com.tw/products/hella-premium-honda-city-2014-26-14",
          "price": 300
         }
        ]
@@ -18350,12 +18346,8 @@
          "brand": "HELLA_PREMIUM",
          "label": "HELLA 鐵骨 PREMIUM",
          "material": "鐵骨",
-         "kind": "single",
-         "url": "https://www.carmall.com.tw/products/hella-premium?variant=90940659",
-         "driver": 24,
-         "passenger": 14,
-         "driverPrice": 160,
-         "passengerPrice": 120,
+         "kind": "combo",
+         "url": "https://www.carmall.com.tw/products/hella-premium-toyota-yaris-2006-2022-24-14",
          "price": 280
         }
        ],
@@ -18395,12 +18387,8 @@
          "brand": "HELLA_PREMIUM",
          "label": "HELLA 鐵骨 PREMIUM",
          "material": "鐵骨",
-         "kind": "single",
-         "url": "https://www.carmall.com.tw/products/hella-premium?variant=90940659",
-         "driver": 24,
-         "passenger": 14,
-         "driverPrice": 160,
-         "passengerPrice": 120,
+         "kind": "combo",
+         "url": "https://www.carmall.com.tw/products/hella-premium-toyota-yaris-2006-2022-24-14",
          "price": 280
         }
        ],
