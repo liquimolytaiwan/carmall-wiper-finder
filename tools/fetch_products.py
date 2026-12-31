@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Re-fetch all BOSCH wiper products (price + stock + variants) from Cyberbiz (carmall.com.tw)
-via the public sitemap + per-product .json endpoints. Writes wiper_products.json, promos.json
+via the public sitemap, the collection and category listings, and the per-product .json
+endpoints. Writes wiper_products.json, promos.json
 and wiper_products_status.json (when prices were last fetched).
 Used both locally and by the scheduled GitHub Action to keep price/stock current.
 
@@ -54,6 +55,13 @@ PROMO_COLLECTIONS={"bosch_pair":"bosch雨刷-2件859"}
 # sources are merged. Every product in these collections is a wiper, so no handle filter
 # is applied to them.
 WIPER_COLLECTIONS=["bosch-後檔雨刷","bosch-旗艦款雨刷","hella-三節式雨刷","hella-premium"]
+# The store's wiper category: one listing of every wiper with its real handle, without the
+# 24-item cap of the collection endpoint. The HELLA 鐵骨 PREMIUM sets (90, from 2026-12-31)
+# depend on it: their handles (hella-premium-<car>) don't say 「雨刷」, so the sitemap filter
+# skips them, and the collection endpoint can only show the first 24.
+WIPER_CATEGORY="product/wiper-blades"
+# The category also holds non-wipers (glass film remover); washer fluid (雨刷精) isn't one either.
+WIPER_TITLE=re.compile(r"雨刷(?!精)")
 
 # One retry budget shared by every request in the run, so ~230 requests can't each burn a
 # full backoff. Unlike NGK (13 requests) the budget is charged only for time lost to failed
@@ -151,6 +159,22 @@ def collection_items(handle, max_pages=40):
         if not new: break
     return items
 
+def category_items(path, max_pages=40):
+    """Yield (product id, title, handle) for every wiper in a category's .json listing.
+
+    On 2026-12-31 it returned everything on page 1 (524 items for the largest category) and
+    [] for page 2; paging until nothing new appears covers a page cap being added later. A
+    generator, so that items read before a bad page are still used by the caller."""
+    seen=set()
+    for page in range(1,max_pages+1):
+        new=[p for p in json.loads(get(SITE+"/categories/"+urllib.parse.quote(path)
+                                       +".json?page="+str(page))) if p["id"] not in seen]
+        if not new: break
+        for p in new:
+            seen.add(p["id"])
+            if WIPER_TITLE.search(plain(p["title"])):
+                yield p["id"], p["title"], urllib.parse.unquote(p["url"].rsplit("/products/",1)[-1])
+
 def fetch_all(seen):
     """Fetch everything. Writes nothing: Unreachable from any request propagates, so the
     caller can keep the previous files intact. Data problems found before that point are
@@ -189,7 +213,23 @@ def fetch_all(seen):
         except Exception as e:
             audit_broken.append((c,str(e)))
             print(f"  collection listing fail {c}: {e}")
-    print(f"handles: {from_sitemap} from sitemap, {len(wiper)} after collections+extras")
+    # Same rules as the collections above: unreachable propagates, and a listing that is
+    # wrong or empty is reported. Its items join the audit, so a product it lists that then
+    # fails to fetch goes red too.
+    listed=coll_items[WIPER_CATEGORY]=[]
+    before=len(wiper)
+    try:
+        for pid,title,h in category_items(WIPER_CATEGORY):
+            listed.append((pid,title))
+            if h not in wiper: wiper.append(h)
+        if not listed:
+            audit_broken.append((WIPER_CATEGORY,"分類清單是空的（網址或版面可能改了）"))
+    except Unreachable:
+        raise
+    except Exception as e:
+        audit_broken.append((WIPER_CATEGORY,f"分類清單讀不懂：{e!r}"))
+    print(f"  category {WIPER_CATEGORY}: {len(listed)} wipers, +{len(wiper)-before} not listed elsewhere")
+    print(f"handles: {from_sitemap} from sitemap, {len(wiper)} after collections+extras+category")
     out=seen["out"]; fail=[]
     for h in wiper:
         url=SITE+"/products/"+urllib.parse.quote(h, safe="-")+".json"
