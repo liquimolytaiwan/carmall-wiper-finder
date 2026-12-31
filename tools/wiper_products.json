@@ -3964,5 +3964,23 @@
     "price": 180.0
    }
   ]
+ },
+ {
+  "id": 75422634,
+  "handle": "hella-premium-hyundai-elantra-12-19-26-14",
+  "title": "HELLA 鐵骨雨刷 PREMIUM (2支/組) 適用車型 HYUNDAI ELANTRA【第二代(12~19)26+14吋】",
+  "url": "https://www.carmall.com.tw/products/hella-premium-hyundai-elantra-12-19-26-14",
+  "price": 300.0,
+  "available": true,
+  "variants": [
+   {
+    "option1": null,
+    "sku": "HELLA PREMIUM HYUNDAI ELANTRA-2",
+    "qty": 1,
+    "available": true,
+    "id": 93096021,
+    "price": 300.0
+   }
+  ]
  }
 ]

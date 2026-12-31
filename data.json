@@ -4779,12 +4779,8 @@
          "brand": "HELLA_PREMIUM",
          "label": "HELLA 鐵骨 PREMIUM",
          "material": "鐵骨",
-         "kind": "single",
-         "url": "https://www.carmall.com.tw/products/hella-premium?variant=90940660",
-         "driver": 26,
-         "passenger": 14,
-         "driverPrice": 180,
-         "passengerPrice": 120,
+         "kind": "combo",
+         "url": "https://www.carmall.com.tw/products/hella-premium-hyundai-elantra-12-19-26-14",
          "price": 300
         }
        ]
